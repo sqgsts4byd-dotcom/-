@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>我的祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', '华文楷体', 'KaiTi', cursive, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fde8e8 0%, #f9d6d6 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            box-shadow: 0 30px 50px rgba(180, 60, 60, 0.2);
+            padding: 30px 20px 40px;
+            border: 2px solid #ffd9b0;
+            transition: all 0.3s;
+        }
+
+        /* ===== 信封样式 ===== */
+        .envelope-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease;
+        }
+        .envelope {
+            position: relative;
+            width: 260px;
+            height: 180px;
+            background-color: #f7e2c0;
+            border-radius: 15px 15px 10px 10px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e6c99c;
+            margin-bottom: 25px;
+        }
+        /* 信封封口（三角形） */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 130px solid transparent;
+            border-right: 130px solid transparent;
+            border-bottom: 70px solid #f7d9a8;
+            border-radius: 15px 15px 0 0;
+            z-index: 2;
+        }
+        /* 信封中间的方形封口贴 */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: #ffb882;
+            border-radius: 50% 50% 0 50%;
+            rotate: 45deg;
+            border: 2px solid #e6995c;
+            z-index: 3;
+            box-shadow: 0 5px 8px rgba(0,0,0,0.1);
+        }
+        .envelope .heart {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+            z-index: 4;
+            color: #d44e4e;
+            text-shadow: 2px 2px 4px rgba(200,0,0,0.3);
+        }
+        .envelope-container p {
+            font-size: 20px;
+            color: #b45f3a;
+            background: #fff2df;
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: 2px dashed #e6a56b;
+            box-shadow: 0 4px 8px #ffe2c1;
+        }
+
+        /* ===== 祝福语区域（初始隐藏） ===== */
+        .greeting-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s;
+            text-align: center;
+        }
+        .greeting-section.show {
+            display: block;
+            opacity: 1;
+        }
+        .greeting-box {
+            background: #fff8f0;
+            border-radius: 60px 60px 30px 30px;
+            padding: 30px 20px;
+            border: 5px solid #ffc8a2;
+            box-shadow: inset 0 0 20px #ffe1b3;
+            margin-bottom: 30px;
+        }
+        .greeting-box h1 {
+            font-size: 2.8rem;
+            color: #c52828;
+            letter-spacing: 6px;
+            text-shadow: 3px 3px 0 #ffbaba;
+            margin-bottom: 15px;
+            font-family: 'KaiTi', cursive;
+        }
+        .greeting-box p {
+            font-size: 1.5rem;
+            color: #ad4b4b;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+        .greeting-box .small-note {
+            font-size: 1.2rem;
+            color: #aa6e4b;
+            margin-top: 20px;
+            border-top: 2px solid #ffc8a2;
+            padding-top: 15px;
+        }
+        .btn-memory {
+            background: #e63e3e;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            padding: 15px 30px;
+            border-radius: 60px;
+            box-shadow: 0 10px 0 #971919;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin: 15px 0 20px;
+            border: 2px solid #ffd89a;
+        }
+        .btn-memory:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #971919;
+        }
+
+        /* ===== 照片回忆墙（初始隐藏） ===== */
+        .memory-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s;
+            margin-top: 30px;
+        }
+        .memory-section.show {
+            display: block;
+            opacity: 1;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 10px;
+        }
+        .photo-card {
+            background: white;
+            border-radius: 35px 35px 20px 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 20px rgba(190, 70, 70, 0.2);
+            border: 4px solid #ffdbb5;
+            transition: transform 0.2s;
+        }
+        .photo-card:hover {
+            transform: scale(1.02);
+        }
+        .photo-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 3px solid #ffc2a1;
+        }
+        .photo-card figcaption {
+            padding: 12px 8px;
+            background: #fff3e4;
+            font-size: 1rem;
+            color: #7f4237;
+            text-align: center;
+            font-style: italic;
+            border-top: 2px dashed #ffa56e;
+        }
+
+        /* 小提示 */
+        .hint {
+            color: #ac5f5f;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- 信封区域（初始显示） -->
+        <div id="envelopeBlock" class="envelope-container">
+            <div class="envelope">
+                <div class="heart">❤️</div>
+            </div>
+            <p>💌 点击信封开启 💌</p>
+        </div>
+
+        <!-- 祝福区域（初始隐藏） -->
+        <div id="greetingBlock" class="greeting-section">
+            <div class="greeting-box">
+                <h1>马年大吉</h1>
+                <p>亲爱的宝宝：<br>新年到了，这两年每次新年都是这样<br>一直消磨你的耐心，<br>我知道我做的还不够好，<br>我每次都做错事情惹你生气，<br>而且还忽视你的感受，<br>你这次真的真的讨厌我了，<br>无论从哪个角度看我对你来说都不值得，<br>你这次已经心累了，<br>累到了极致，<br>我只用我的实际行动来证明我是否改变，<br>我已经说了今年我要变了，<br>首先的便是从我沉迷的抖音中脱离出来，<br>我有事没事就刷抖音，<br>但是我会选择减少，<br>甚至不刷抖音，<br>将更多的精力放在你的身上，<br>同时我还有更加更加仔细的了解你，<br>成为一个懂你的人，<br>知道你想要的是什么，<br>我还有减少在一些不必要的时间上的拖延，<br>我将改善我的拖延的行为，<br>遇到事情有时间的话就去做，<br>不想着等到很久再去进行，<br>同时具体的例子，<br>我要减少拉屎的时间，<br>控制在3分钟内，<br>对于别人或者我的任务，<br>第一时间进行做，<br>如果时间不润许的话，<br>我也会进行时间安排，<br>同时我也会更加更加的爱着你，<br>谢谢你出现在我的生命里，<br>你的笑便是我最好的新年礼物。</p>
+                <div class="small-note">—— 永远爱你的 赵冬明</div>
+            </div>
+            <button class="btn-memory" id="showMemoryBtn">📸 我们的回忆 📸</button>
+        </div>
+
+        <!-- 照片回忆区域（初始隐藏） -->
+        <div id="memoryBlock" class="memory-section">
+            <h2 style="color:#aa4242; text-align:center; margin-bottom:20px;">✨ 我们的时光 ✨</h2>
+            <div class="photo-grid">
+                <!-- 每一张照片 + 备注 —— 已添加 .jpg 后缀 -->
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023205_21_2.jpg" alt="回忆1">
+                    <figcaption>这是我们刚在一起的时候，我们去看迎新晚会的时候拍的照片，是甜甜的</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023212_22_2.jpg" alt="回忆2">
+                    <figcaption>这时是一天晚上往宿舍走的时候，你抱着小猫，我觉得你很可爱我拍下来的</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023214_23_2.jpg" alt="回忆3">
+                    <figcaption>陪伴我的英姿大人</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023217_24_2.jpg" alt="回忆4">
+                    <figcaption>第一次去北京，没有钱的两个人，选择坐绿皮的状态，我真的很想很想，和你一起走下去，当我们30多40多有钱时，再看这个，我也真的会感动</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023220_25_2.jpg" alt="回忆5">
+                    <figcaption>那是我第一次了解的音乐节这个东西，也是你带着我去看音乐节，你不在意地上的埋汰直接做下，当时为了我不冷，甚至没有看到王以太</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023226_27_2.jpg" alt="回忆6">
+                    <figcaption>这时我们在大连，我整理你的包的时候，你给我抓拍的照片，你真的好厉害诶</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023240_28_2.jpg" alt="回忆7">
+                    <figcaption>这是我觉得最有意境的一张照片，好好看啊</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023241_29_2.jpg" alt="回忆8">
+                    <figcaption>这是刘涵给你拍的，你在新起点干活的养殖，真的好可爱啊</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023247_32_2.jpg" alt="回忆9">
+                    <figcaption>这是去看青春晚会的时候</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023251_35_2.jpg" alt="回忆10">
+                    <figcaption>这是你去拍照片的时候，宝宝好可爱啊</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023256_38_2.jpg" alt="回忆11">
+                    <figcaption>这是小时候的你，真的很萌很萌</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023256_38_2.jpg" alt="回忆12">
+                    <figcaption>第一次去滑雪，两个人摔的四仰八叉</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023302_41_2.jpg" alt="回忆13">
+                    <figcaption>长白山保暖的宝宝，真可爱and凌乱？</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023304_42_2.jpg" alt="回忆14">
+                    <figcaption>拍照片的时候！</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023311_44_2.jpg" alt="回忆15">
+                    <figcaption>秦皇岛，漂亮的宝宝，押韵</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023317_46_2.jpg" alt="回忆16">
+                    <figcaption>美好的美好的回忆，我真的很爱你，你要是离开我，我会死的，我会的</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023319_47_2.jpg" alt="回忆17">
+                    <figcaption>我犯错，去贵阳认错的我，你还是那么的善良，原谅了我</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023333_54_2.jpg" alt="回忆18">
+                    <figcaption>我最喜欢的生日礼物，我做的没有你用心，没有你上心，你真的好好，好好啊，你离开我肯定能找到比我更好的，但是我离开了你，我肯定找不到这么好的宝宝了，我真的真的真的真的认识到了，我应该珍惜眼前，而不是所谓的什么开学，什么毕业，为了以后和未来，当下才是最重要的，我应该当下对你好，而不是以后对你好！！！！！！！！</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023339_58_2.jpg" alt="回忆19">
+                    <figcaption>爬山的前一天的漂亮照片</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023345_61_2.jpg" alt="回忆20">
+                    <figcaption>狼狈但是美好的爬山</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023347_62_2.jpg" alt="回忆21">
+                    <figcaption>洛阳美丽的宝宝，好漂亮呀，</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023417_75_2.jpg" alt="回忆22">
+                    <figcaption>哈尔滨的兵王，我拍的好丑啊</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/微信图片_20260216023416_74_2.jpg" alt="回忆23">
+                    <figcaption>一起看livehouse，真好看</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/d0759d2a41f68ab27ff983b284b9d1bf.jpg" alt="回忆24">
+                    <figcaption>你最喜欢的专辑，我给你买了cd，我希望，你在一个人的时候，可以去听，去感受cd带来的美好，去看看与手机上放出来的有何不同</figcaption>
+                </figure>
+                <figure class="photo-card">
+                    <img src="image/7309b246a65bad5b6c16ead72d12d15b.jpg" alt="回忆25">
+                    <figcaption>有了cd就要有cd机，这个是最基础的类型，但是功能和音色还是不错的</figcaption>
+                </figure>
+            </div>
+            <p class="hint">看到这些，我发现了，我发现我的错误了，我发现我一直在抱着，这些有什么的的心态，想着以后总会来的，总会有的，我现在的眼光来看过去我们经历的，我觉得很美好，但是我回想起当时的我，我并没有觉得很开心，因为我并没有好好的，好好的体会那时两人之间的关系和意识到你的意思是什么，我现在懂了，我悟了，我对这些事物没有激情，没有是两个人一起美好的觉悟，没有两个人好好的觉悟，我知道我错在哪里了，我懂了，我把一切都变成了平常，觉得这和平常有什么区别，不还是两个人吗，在哪不一样，但是我错了，我发现我从来都没有好好的好好的，体会你当时说的话，你说人生不能过的那么无趣，活着有什么意义，我当时不解，觉得人生不就那样吗，但是但是，我回过头来看，这不是的，不是这样的，我们出去玩，出去吃饭，是给我们的生活增加美好，增加乐趣，也是增加新鲜感，我错了，我渐渐的觉得平常了，不在看到你身上的亮点和优点，只会聚焦在我自己如何，从来都没想过如果我是你，我会如何，我只是自私，我被所谓的生活磨得没有耐心了，觉得这些都是平常的，没有什么特别的，我懂了你说我没有共情能力，觉得什么都不在乎，要求你提供我情绪价值，我缺不提供价值，我懂得了，你做的付出，和你为了迁就我做的事情，我都懂了，是我一直想要躺平，你会选择和我躺平，为了我，放弃了你想要的，我知道了，我从来都没有发现过我们平常生活的乐趣，只是觉得又是一天，上课，之后就吃饭睡觉，觉得毫无乐趣，可是可是，生活的乐趣，不是应该自己去找寻吗，从来都没有乐趣自来的事情，在学校里面，是你是你为了我们之间的感情，你去找寻新鲜感，而我只是一个接受的人，我大错特错了，我现在和以后我要和你一起找寻生活的乐趣，一起，是一起，而不是之前的，你决定，我跟随，而是变成一起，一起去沟通一起去规划，一起在生活中找寻新鲜感。看我我拍的兵王，我发现，我一直都没有为了你做个什么，我发现我昨天的可笑，我自己标榜着我为你付出了很多，但实际上我并没有付出任何，我只是自我的感觉良好，觉得一切都是我应该做的，我给你你就应该接受，感恩戴德，但是我忽略了你想要什么，想要怎么做，你的看法是是什么，你想要这样的结果吗，我错了，我错到底了，我甚至连拍照什么的都没有学会，我咋这么可笑，我对你的付出是0啊，我将去改变，将去进行，将会变化，我在写这段文字的时候，突然意识到，我找到了我想要什么，我的意义是什么，我要和你找寻每日的美好，即使是一个平常的日子，我要和你一起去发现生活中的好的事物，而不是匆匆忙忙的走，匆匆忙忙的吃，我应该是去重新重视我们平常的每一个日子，我看不到每一日的美好时刻，已经那是的珍贵，我只觉得是平常，但是我现在我发现了，我知道了，我也会改不了，就像我突然发现放假，并不是只能天天在床上躺着，越躺越废了，我连我的生活的激情都躺没了，我要发现每日的美好，和你在一起，今天的变化是什么，我要和你一起去找寻生活的乐趣和美好的时光，而不是之前匆匆而忙的日子。遇见你是我这一辈子最开始，最希望，最重要的，我之前不敢轻易下结论，因为我并没有看到你为我做了什么，你为我付出了什么，你给我带来了什么，我现在发现了，你教会我如何处理事情，敢于是不，你一直在教我要发现周围，发现美好我才注意到你一直在潜移默化的影响我，我真的真的很感激很感谢你，你是我这一生最重要的人，我父母给我生命，那你则是为我生命赋予价值的人。</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取各个区块
+            const envelope = document.getElementById('envelopeBlock');
+            const greeting = document.getElementById('greetingBlock');
+            const memory = document.getElementById('memoryBlock');
+            const showMemoryBtn = document.getElementById('showMemoryBtn');
+
+            // 1. 点击信封 → 显示祝福，隐藏信封
+            envelope.addEventListener('click', function() {
+                // 让信封渐渐消失
+                envelope.style.opacity = '0';
+                setTimeout(() => {
+                    envelope.style.display = 'none';      // 彻底隐藏
+                    greeting.style.display = 'block';     // 显示祝福区块
+                    // 使用 setTimeout 确保 display:block 后淡入
+                    setTimeout(() => {
+                        greeting.classList.add('show');
+                    }, 20);
+                }, 600); // 与CSS过渡时间匹配
+            });
+
+            // 2. 点击“往下点 · 看回忆”按钮 → 显示照片墙
+            showMemoryBtn.addEventListener('click', function() {
+                memory.style.display = 'block';
+                setTimeout(() => {
+                    memory.classList.add('show');
+                }, 20);
+                // 可选：将按钮改为不可再点，或滚动到照片区域
+                showMemoryBtn.disabled = true;
+                showMemoryBtn.style.opacity = '0.5';
+                showMemoryBtn.innerText = '❤️ 回忆已打开 ❤️';
+            });
+        })();
+    </script>
+</body>
+</html>
